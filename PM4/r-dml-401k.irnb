@@ -1834,9 +1834,8 @@
    },
    "outputs": [],
    "source": [
-    "# needed to run boosting\n",
-    "remotes::install_github(\"mlr-org/mlr3extralearners\")\n",
-    "install.packages(\"mlr3extralearners\")\n",
+    "# needed to run boosting; mlr3extralearners is not on CRAN, install it from the mlr-org repository on r-universe\n",
+    "install.packages(\"mlr3extralearners\", repos = c(\"https://mlr-org.r-universe.dev\", getOption(\"repos\")))\n",
     "install.packages(\"mboost\")\n",
     "library(mlr3extralearners)\n",
     "library(mboost)"
