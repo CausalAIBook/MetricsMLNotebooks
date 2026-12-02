@@ -428,6 +428,43 @@
    ]
   },
   {
+   "cell_type": "code",
+   "metadata": {},
+   "source": [
+    "# Save the numbers on p. 267 and Figure 10.6 for the book reproduction (book_outputs/ch10/)\n",
+    "book_dir <- file.path(Sys.getenv(\"BOOK_OUTPUT_DIR\", \"book_outputs\"), \"ch10\")\n",
+    "dir.create(book_dir, recursive = TRUE, showWarnings = FALSE)\n",
+    "r2_peace_controls <- summary(lm(peacefactorR2 ~ femaleR2 + ageR2 + farmerR2 + herderR2 +\n",
+    "                                  pastvotedR2 + hhsizeR2))$r.squared\n",
+    "r2_violence_controls <- summary(lm(directlyharmedR ~ femaleR + ageR + farmerR + herderR +\n",
+    "                                     pastvotedR + hhsizeR))$r.squared\n",
+    "book_numbers <- data.frame(\n",
+    "  quantity = c(\"R2 of peace on the controls after partialling out violence\",\n",
+    "               \"R2 of violence on the controls\",\n",
+    "               \"E[(Y - beta D)^2] (Lasso residuals)\", \"E[D^2] (Lasso residuals)\",\n",
+    "               \"bias bound (with the R2 values set above)\", \"beta (Lasso)\", \"lower bound beta - bias\"),\n",
+    "  value = c(sprintf(\"%.2f\", r2_peace_controls), sprintf(\"%.2f\", r2_violence_controls),\n",
+    "            sprintf(\"%.4f\", mean(dml_darfur_model$res^2)), sprintf(\"%.4f\", mean(resD^2)),\n",
+    "            sprintf(\"%.4f\", sqrt(BiasSq)), sprintf(\"%.4f\", beta), sprintf(\"%.4f\", beta - sqrt(BiasSq))),\n",
+    "  book_page = 267\n",
+    ")\n",
+    "write.csv(book_numbers, file.path(book_dir, \"numbers_p267.csv\"), row.names = FALSE, quote = 1)\n",
+    "for (fmt in c(\"png\", \"pdf\")) {\n",
+    "  file <- file.path(book_dir, paste0(\"figure_10_6.\", fmt))\n",
+    "  if (fmt == \"png\") png(file, width = 6, height = 6, units = \"in\", res = 300) else pdf(file, width = 6, height = 6)\n",
+    "  plot(gridr2_dc, gridr2_yc,\n",
+    "    type = \"l\", col = 4, xlab = \"Partial R2 of Treatment with Confounder\",\n",
+    "    ylab = \"Partial R2 of Outcome with Confounder\",\n",
+    "    main = paste(\"Combination of R2 such that |Bias| < \", round(sqrt(BiasSq), digits = 4))\n",
+    "  )\n",
+    "  dev.off()\n",
+    "}"
+   ],
+   "id": "4731395e",
+   "execution_count": null,
+   "outputs": []
+  },
+  {
    "cell_type": "markdown",
    "id": "15",
    "metadata": {

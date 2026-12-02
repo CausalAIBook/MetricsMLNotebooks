@@ -119,8 +119,9 @@
     "library(sandwich)\n",
     "\n",
     "# The R package keras needs TensorFlow with Keras 2: let reticulate set up Python 3.12 with TensorFlow and\n",
-    "# tf-keras (e.g. on Colab); ignored if RETICULATE_PYTHON points to a Python with TensorFlow already\n",
-    "reticulate::py_require(python_version = \"3.12\")\n",
+    "# tf-keras (e.g. on Colab); ignored if RETICULATE_PYTHON points to a Python with TensorFlow already.\n",
+    "# TensorFlow 2.21: newer versions need numpy 2, which the R package keras does not support\n",
+    "reticulate::py_require(c(\"tensorflow==2.21.*\", \"tf-keras==2.21.*\"), python_version = \"3.12\")\n",
     "py_require_legacy_keras()"
    ]
   },
@@ -385,6 +386,23 @@
     "ci <- coef(lm0) + se %o% tt\n",
     "cat(\"2.5%: \", ci[2, 1], \"97.5%: \", ci[2, 2])"
    ]
+  },
+  {
+   "cell_type": "code",
+   "metadata": {},
+   "source": [
+    "# Save the numbers on p. 236 for the book reproduction (book_outputs/ch09/numbers_p236.csv)\n",
+    "book_dir <- file.path(Sys.getenv(\"BOOK_OUTPUT_DIR\", \"book_outputs\"), \"ch09\")\n",
+    "dir.create(book_dir, recursive = TRUE, showWarnings = FALSE)\n",
+    "book_numbers <- data.frame(\n",
+    "  quantity = \"OLS of log gun homicide rate on gun ownership proxy, no controls (95% CI with HC3)\",\n",
+    "  estimate = sprintf(\"%.3f\", lm0$coefficients[2]), ci_lower = sprintf(\"%.3f\", ci[2, 1]),\n",
+    "  ci_upper = sprintf(\"%.3f\", ci[2, 2]), book_page = 236\n",
+    ")\n",
+    "write.csv(book_numbers, file.path(book_dir, \"numbers_p236.csv\"), row.names = FALSE, quote = 1)"
+   ],
+   "execution_count": null,
+   "outputs": []
   },
   {
    "cell_type": "markdown",
@@ -859,6 +877,26 @@
     "tab2 <- xtable(table2, digits = c(0, 4, 4))\n",
     "tab2"
    ]
+  },
+  {
+   "cell_type": "code",
+   "metadata": {},
+   "source": [
+    "# Save Tables 9.1 and 9.2 for the book reproduction (book_outputs/ch09/table_9_1.csv and table_9_2.csv)\n",
+    "book_dir <- file.path(Sys.getenv(\"BOOK_OUTPUT_DIR\", \"book_outputs\"), \"ch09\")\n",
+    "dir.create(book_dir, recursive = TRUE, showWarnings = FALSE)\n",
+    "book_rows <- c(\"OLS - No Controls\", \"OLS - Basic\", \"OLS - All\", \"Lasso (CV)\", \"Ridge (CV)\", \"Elastic Net (CV)\",\n",
+    "               \"Random Forest\", \"Boosted trees - depth 4\", \"DNN dropout\", \"DNN early stopping\")\n",
+    "table_9_1 <- data.frame(row = book_rows, sprintf(\"%.4f\", table1[, 1]), sprintf(\"%.4f\", table1[, 2]))\n",
+    "names(table_9_1) <- c(\"row\", \"RMSE Y\", \"RMSE D\")\n",
+    "write.csv(table_9_1, file.path(book_dir, \"table_9_1.csv\"), row.names = FALSE, quote = 1)\n",
+    "table_9_2 <- data.frame(row = c(book_rows, \"Best\", \"Ensemble\"),\n",
+    "                        sprintf(\"%.4f\", table2[, 1]), sprintf(\"%.4f\", table2[, 2]))\n",
+    "names(table_9_2) <- c(\"row\", \"Estimate\", \"Standard Error\")\n",
+    "write.csv(table_9_2, file.path(book_dir, \"table_9_2.csv\"), row.names = FALSE, quote = 1)"
+   ],
+   "execution_count": null,
+   "outputs": []
   },
   {
    "cell_type": "code",

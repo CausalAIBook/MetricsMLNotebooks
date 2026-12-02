@@ -1689,6 +1689,28 @@
       ]
     },
     {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# Save Table 11.2 for the book reproduction (book_outputs/ch11/table_11_2.csv)\n",
+        "book_dir <- file.path(Sys.getenv(\"BOOK_OUTPUT_DIR\", \"book_outputs\"), \"ch11\")\n",
+        "dir.create(book_dir, recursive = TRUE, showWarnings = FALSE)\n",
+        "book_cols <- c(Lasso = \"LassoCV/LogisticCV\", Tree = \"Decision Trees\", Forest = \"RF\",\n",
+        "               Boost = \"Boosted Trees\", Best = \"Best\", Ensemble = \"Model Average\")\n",
+        "tab <- table[book_cols, ]\n",
+        "table_11_2 <- data.frame(\n",
+        "  row = c(\"Estimate\", \"Std. Error\", \"RMSE D\", \"RMSE Z\", \"RMSE Y\"),\n",
+        "  rbind(sprintf(\"%.0f\", tab$estimate), sprintf(\"%.0f\", tab$se), sprintf(\"%.3f\", tab$rmse_D),\n",
+        "        sprintf(\"%.3f\", tab$rmse_Z), sprintf(\"%.0f\", tab$rmse_y))\n",
+        ")\n",
+        "names(table_11_2) <- c(\"row\", names(book_cols))\n",
+        "write.csv(table_11_2, file.path(book_dir, \"table_11_2.csv\"), row.names = FALSE, quote = 1)"
+      ],
+      "id": "5d7fe86c",
+      "execution_count": null,
+      "outputs": []
+    },
+    {
       "cell_type": "markdown",
       "id": "61",
       "metadata": {

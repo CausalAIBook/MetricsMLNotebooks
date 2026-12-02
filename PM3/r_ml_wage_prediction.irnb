@@ -81,8 +81,9 @@
     "library(keras)\n",
     "\n",
     "# The R package keras needs TensorFlow with Keras 2: let reticulate set up Python 3.12 with TensorFlow and\n",
-    "# tf-keras (e.g. on Colab); ignored if RETICULATE_PYTHON points to a Python with TensorFlow already\n",
-    "reticulate::py_require(python_version = \"3.12\")\n",
+    "# tf-keras (e.g. on Colab); ignored if RETICULATE_PYTHON points to a Python with TensorFlow already.\n",
+    "# TensorFlow 2.21: newer versions need numpy 2, which the R package keras does not support\n",
+    "reticulate::py_require(c(\"tensorflow==2.21.*\", \"tf-keras==2.21.*\"), python_version = \"3.12\")\n",
     "py_require_legacy_keras()"
    ]
   },
@@ -1463,6 +1464,21 @@
    ]
   },
   {
+   "cell_type": "code",
+   "metadata": {},
+   "source": [
+    "# Save Table 8.1 for the book reproduction (book_outputs/ch08/table_8_1.csv)\n",
+    "book_dir <- file.path(Sys.getenv(\"BOOK_OUTPUT_DIR\", \"book_outputs\"), \"ch08\")\n",
+    "dir.create(book_dir, recursive = TRUE, showWarnings = FALSE)\n",
+    "table_8_1 <- data.frame(row = rownames(table), sprintf(\"%.3f\", table[, 1]), sprintf(\"%.3f\", table[, 2]),\n",
+    "                        sprintf(\"%.3f\", table[, 3]))\n",
+    "names(table_8_1) <- c(\"row\", \"MSE\", \"S.E.\", \"R2\")\n",
+    "write.csv(table_8_1, file.path(book_dir, \"table_8_1.csv\"), row.names = FALSE, quote = 1)"
+   ],
+   "execution_count": null,
+   "outputs": []
+  },
+  {
    "cell_type": "markdown",
    "metadata": {
     "id": "-A-sNNZmWVGY",
@@ -1639,6 +1655,21 @@
     "print(tab, type = \"latex\") # set type=\"latex\" for printing table in LaTeX\n",
     "tab"
    ]
+  },
+  {
+   "cell_type": "code",
+   "metadata": {},
+   "source": [
+    "# Save Table 8.2 for the book reproduction (book_outputs/ch08/table_8_2.csv): only the Lasso weights;\n",
+    "# the OLS weights are not reproducible (very sensitive to the neural net, see the note below the table)\n",
+    "book_dir <- file.path(Sys.getenv(\"BOOK_OUTPUT_DIR\", \"book_outputs\"), \"ch08\")\n",
+    "dir.create(book_dir, recursive = TRUE, showWarnings = FALSE)\n",
+    "table_8_2 <- data.frame(row = rownames(table), \"Weight Lasso\" = sprintf(\"%.3f\", table[, \"Weight Lasso\"]),\n",
+    "                        check.names = FALSE)\n",
+    "write.csv(table_8_2, file.path(book_dir, \"table_8_2.csv\"), row.names = FALSE, quote = 1)"
+   ],
+   "execution_count": null,
+   "outputs": []
   },
   {
    "cell_type": "markdown",

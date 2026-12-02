@@ -347,6 +347,28 @@
       ]
     },
     {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# Save Table 11.1 for the book reproduction (book_outputs/ch11/table_11_1.csv)\n",
+        "book_dir <- file.path(Sys.getenv(\"BOOK_OUTPUT_DIR\", \"book_outputs\"), \"ch11\")\n",
+        "dir.create(book_dir, recursive = TRUE, showWarnings = FALSE)\n",
+        "# \"Best\" uses the method with the lower RMSE for Y, D and Z (the forest in the book)\n",
+        "rf_best <- all(comp_tab[, \"RF\"] <= comp_tab[, \"LASSO\"])\n",
+        "lasso_best <- all(comp_tab[, \"LASSO\"] <= comp_tab[, \"RF\"])\n",
+        "best <- if (rf_best) dml2_rf else if (lasso_best) dml2_lasso else list(coef_est = NA, se = NA)\n",
+        "table_11_1 <- data.frame(\n",
+        "  row = c(\"Estimate\", \"Std. Error\"),\n",
+        "  Lasso = sprintf(\"%.2f\", c(dml2_lasso$coef_est, dml2_lasso$se)),\n",
+        "  Forest = sprintf(\"%.2f\", c(dml2_rf$coef_est, dml2_rf$se)),\n",
+        "  Best = sprintf(\"%.2f\", c(best$coef_est, best$se))\n",
+        ")\n",
+        "write.csv(table_11_1, file.path(book_dir, \"table_11_1.csv\"), row.names = FALSE, quote = 1)"
+      ],
+      "execution_count": null,
+      "outputs": []
+    },
+    {
       "cell_type": "markdown",
       "metadata": {
         "id": "r7l6cFi2zcMA",
@@ -494,6 +516,36 @@
         "  grid = seq(-2, 2, by = .01)\n",
         ")"
       ]
+    },
+    {
+      "cell_type": "code",
+      "metadata": {},
+      "source": [
+        "# Save the numbers on p. 302 and Figure 11.3 for the book reproduction (book_outputs/ch11/)\n",
+        "book_dir <- file.path(Sys.getenv(\"BOOK_OUTPUT_DIR\", \"book_outputs\"), \"ch11\")\n",
+        "dir.create(book_dir, recursive = TRUE, showWarnings = FALSE)\n",
+        "t_first_stage <- summary(felm(dml2_rf$dtil ~ dml2_rf$ztil), robust = TRUE)$coefficients[2, \"t value\"]\n",
+        "for (fmt in c(\"png\", \"pdf\")) {\n",
+        "  file <- file.path(book_dir, paste0(\"figure_11_3.\", fmt))\n",
+        "  if (fmt == \"png\") png(file, width = 6, height = 6, units = \"in\", res = 300) else pdf(file, width = 6, height = 6)\n",
+        "  region <- dml_ar_pliv(rY = dml2_rf$ytil, rD = dml2_rf$dtil, rZ = dml2_rf$ztil, grid = seq(-2, 2, by = .01))\n",
+        "  dev.off()\n",
+        "}\n",
+        "# the book computes the usual region from the rounded estimate and standard error\n",
+        "est <- round(dml2_rf$coef_est, 2)\n",
+        "se <- round(dml2_rf$se, 2)\n",
+        "book_numbers <- data.frame(\n",
+        "  quantity = c(\"first-stage t-statistic (forest, absolute value, rounded)\",\n",
+        "               \"robust 95% region (forest), lower\", \"robust 95% region (forest), upper\",\n",
+        "               \"usual region est +- 2 se, lower\", \"usual region est +- 2 se, upper\"),\n",
+        "  value = c(sprintf(\"%.0f\", abs(t_first_stage)), sprintf(\"%.2f\", region$LB), sprintf(\"%g\", region$UB),\n",
+        "            sprintf(\"%.2f\", est - 2 * se), sprintf(\"%.2f\", est + 2 * se)),\n",
+        "  book_page = 302\n",
+        ")\n",
+        "write.csv(book_numbers, file.path(book_dir, \"numbers_p302.csv\"), row.names = FALSE, quote = 1)"
+      ],
+      "execution_count": null,
+      "outputs": []
     }
   ],
   "metadata": {

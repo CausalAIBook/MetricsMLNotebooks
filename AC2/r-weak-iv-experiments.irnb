@@ -163,6 +163,27 @@
     "\n",
     "cat(c(\"Rejection Frequency is \", rejection_frequency, \" while we expect it to be .05\"))"
    ]
+  },
+  {
+   "cell_type": "code",
+   "metadata": {},
+   "source": [
+    "# Save Figure 11.2 for the book reproduction (book_outputs/ch11/figure_11_2.png and .pdf)\n",
+    "book_dir <- file.path(Sys.getenv(\"BOOK_OUTPUT_DIR\", \"book_outputs\"), \"ch11\")\n",
+    "dir.create(book_dir, recursive = TRUE, showWarnings = FALSE)\n",
+    "for (fmt in c(\"png\", \"pdf\")) {\n",
+    "  file <- file.path(book_dir, paste0(\"figure_11_2.\", fmt))\n",
+    "  if (fmt == \"png\") png(file, width = 6, height = 6, units = \"in\", res = 300) else pdf(file, width = 6, height = 6)\n",
+    "  plot(density(IVEst - 1, n = 1000, from = -5, to = 5),\n",
+    "    col = 4, xlim = c(-5, 5),\n",
+    "    xlab = \"IV Estimator -True Effect\", main = \"Actual Distribution vs Gaussian\"\n",
+    "  )\n",
+    "  lines(val, dnorm(val, sd = sd), col = 2, lty = 2)\n",
+    "  dev.off()\n",
+    "}"
+   ],
+   "execution_count": null,
+   "outputs": []
   }
  ],
  "metadata": {

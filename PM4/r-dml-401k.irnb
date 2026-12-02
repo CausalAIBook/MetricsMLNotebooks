@@ -324,6 +324,25 @@
    ]
   },
   {
+   "cell_type": "code",
+   "metadata": {},
+   "source": [
+    "# Save the numbers on p. 247 for the book reproduction (book_outputs/ch09/numbers_p247.csv)\n",
+    "book_dir <- file.path(Sys.getenv(\"BOOK_OUTPUT_DIR\", \"book_outputs\"), \"ch09\")\n",
+    "dir.create(book_dir, recursive = TRUE, showWarnings = FALSE)\n",
+    "ape_fit <- lm(net_tfa ~ e401, data = data)\n",
+    "book_numbers <- data.frame(\n",
+    "  quantity = \"unconditional APE of e401 on net financial assets (robust s.e.)\",\n",
+    "  estimate = sprintf(\"%.0f\", coef(ape_fit)[2]), std_error = sprintf(\"%.0f\", sqrt(vcovHC(ape_fit)[2, 2])),\n",
+    "  book_page = 247\n",
+    ")\n",
+    "write.csv(book_numbers, file.path(book_dir, \"numbers_p247.csv\"), row.names = FALSE, quote = 1)"
+   ],
+   "id": "3fe07648",
+   "execution_count": null,
+   "outputs": []
+  },
+  {
    "cell_type": "markdown",
    "id": "15",
    "metadata": {
@@ -1394,6 +1413,31 @@
     "tableirm <- rbind(tableirm, sum.ma)\n",
     "tableirm"
    ]
+  },
+  {
+   "cell_type": "code",
+   "metadata": {},
+   "source": [
+    "# Save Table 9.3 for the book reproduction (book_outputs/ch09/table_9_3.csv)\n",
+    "book_dir <- file.path(Sys.getenv(\"BOOK_OUTPUT_DIR\", \"book_outputs\"), \"ch09\")\n",
+    "dir.create(book_dir, recursive = TRUE, showWarnings = FALSE)\n",
+    "# Panel A (PLR): the Lasso column uses the l1-penalized logistic regression for D, as stated in the book\n",
+    "plr <- tableplr[c(\"LassoCV/LogisticCV\", \"Decision Trees\", \"Random Forest\", \"Boosted Trees\", \"Best\",\n",
+    "                  \"Model Average\"), ]\n",
+    "irm <- tableirm[c(\"LassoCVLogistic\", \"Decision Trees\", \"Random Forest\", \"Boosted Trees\", \"Best\",\n",
+    "                  \"Model Average\"), ]\n",
+    "panel <- function(name, est, se, rmse_d, rmse_y) {\n",
+    "  data.frame(panel = name, row = c(\"Estimate\", \"Std. Error\", \"RMSE D\", \"RMSE Y\"),\n",
+    "             rbind(sprintf(\"%.0f\", est), sprintf(\"%.0f\", se), sprintf(\"%.3f\", rmse_d), sprintf(\"%.0f\", rmse_y)))\n",
+    "}\n",
+    "table_9_3 <- rbind(panel(\"A. Partially Linear Regression Model\", plr$estimate, plr$stderr, plr$rmse.D, plr$rmse.y),\n",
+    "                   panel(\"B. Interactive Regression Model\", irm$estimate, irm$se, irm$rmse_D, irm$rmse_y))\n",
+    "names(table_9_3) <- c(\"panel\", \"row\", \"Lasso\", \"Tree\", \"Forest\", \"Boost\", \"Best\", \"Ensemble\")\n",
+    "write.csv(table_9_3, file.path(book_dir, \"table_9_3.csv\"), row.names = FALSE, quote = 1)"
+   ],
+   "id": "a27d3d92",
+   "execution_count": null,
+   "outputs": []
   },
   {
    "cell_type": "markdown",

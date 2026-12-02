@@ -386,6 +386,23 @@
     "dml_bw_piv <- lm_dml_for_proxyiv(X, D, Q, S, Y, dreg, qreg, yreg, sreg, nfold = 5)\n",
     "# dml_bw_piv"
    ]
+  },
+  {
+   "cell_type": "code",
+   "metadata": {},
+   "source": [
+    "# Save the estimate on p. 280 for the book reproduction (book_outputs/ch10/numbers_p280.csv)\n",
+    "book_dir <- file.path(Sys.getenv(\"BOOK_OUTPUT_DIR\", \"book_outputs\"), \"ch10\")\n",
+    "dir.create(book_dir, recursive = TRUE, showWarnings = FALSE)\n",
+    "book_numbers <- data.frame(\n",
+    "  quantity = \"effect of smoking on birth weight (cross-fitted OLS, proxy controls)\",\n",
+    "  estimate = sprintf(\"%.3f\", dml_bw_piv$coef_est), std_error = sprintf(\"%.3f\", dml_bw_piv$se),\n",
+    "  book_page = 280\n",
+    ")\n",
+    "write.csv(book_numbers, file.path(book_dir, \"numbers_p280.csv\"), row.names = FALSE, quote = 1)"
+   ],
+   "execution_count": null,
+   "outputs": []
   }
  ],
  "metadata": {

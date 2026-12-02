@@ -59,8 +59,9 @@
     "library(keras)\n",
     "\n",
     "# The R package keras needs TensorFlow with Keras 2: let reticulate set up Python 3.12 with TensorFlow and\n",
-    "# tf-keras (e.g. on Colab); ignored if RETICULATE_PYTHON points to a Python with TensorFlow already\n",
-    "reticulate::py_require(python_version = \"3.12\")\n",
+    "# tf-keras (e.g. on Colab); ignored if RETICULATE_PYTHON points to a Python with TensorFlow already.\n",
+    "# TensorFlow 2.21: newer versions need numpy 2, which the R package keras does not support\n",
+    "reticulate::py_require(c(\"tensorflow==2.21.*\", \"tf-keras==2.21.*\"), python_version = \"3.12\")\n",
     "py_require_legacy_keras()"
    ]
   },
@@ -129,6 +130,25 @@
   },
   {
    "cell_type": "code",
+   "metadata": {},
+   "source": [
+    "# Save Figure 8.6 for the book reproduction (book_outputs/ch08/figure_8_6.png and .pdf)\n",
+    "book_dir <- file.path(Sys.getenv(\"BOOK_OUTPUT_DIR\", \"book_outputs\"), \"ch08\")\n",
+    "dir.create(book_dir, recursive = TRUE, showWarnings = FALSE)\n",
+    "for (fmt in c(\"png\", \"pdf\")) {\n",
+    "  file <- file.path(book_dir, paste0(\"figure_8_6.\", fmt))\n",
+    "  if (fmt == \"png\") png(file, width = 6, height = 6, units = \"in\", res = 300) else pdf(file, width = 6, height = 6)\n",
+    "  plot(x_train, y_train, type = \"p\", pch = 19, xlab = \"z\", ylab = \"g(z)\")\n",
+    "  points(x_train, pred_tm, col = 3, pch = 19)\n",
+    "  dev.off()\n",
+    "}"
+   ],
+   "id": "6d31e28a",
+   "execution_count": null,
+   "outputs": []
+  },
+  {
+   "cell_type": "code",
    "execution_count": null,
    "id": "6",
    "metadata": {
@@ -158,6 +178,25 @@
     "plot(x_train, y_train, type = \"p\", pch = 19, xlab = \"z\", ylab = \"g(z)\")\n",
     "points(x_train, pred_tm, col = 3, pch = 19)"
    ]
+  },
+  {
+   "cell_type": "code",
+   "metadata": {},
+   "source": [
+    "# Save Figure 8.7 for the book reproduction (book_outputs/ch08/figure_8_7.png and .pdf)\n",
+    "book_dir <- file.path(Sys.getenv(\"BOOK_OUTPUT_DIR\", \"book_outputs\"), \"ch08\")\n",
+    "dir.create(book_dir, recursive = TRUE, showWarnings = FALSE)\n",
+    "for (fmt in c(\"png\", \"pdf\")) {\n",
+    "  file <- file.path(book_dir, paste0(\"figure_8_7.\", fmt))\n",
+    "  if (fmt == \"png\") png(file, width = 6, height = 6, units = \"in\", res = 300) else pdf(file, width = 6, height = 6)\n",
+    "  plot(x_train, y_train, type = \"p\", pch = 19, xlab = \"z\", ylab = \"g(z)\")\n",
+    "  points(x_train, pred_tm, col = 3, pch = 19)\n",
+    "  dev.off()\n",
+    "}"
+   ],
+   "id": "e041ece0",
+   "execution_count": null,
+   "outputs": []
   },
   {
    "cell_type": "markdown",
@@ -224,6 +263,25 @@
     "plot(x_train, y_train, type = \"p\", pch = 19, xlab = \"z\", ylab = \"g(z)\")\n",
     "points(x_train, pred_rf, col = 4, pch = 19)"
    ]
+  },
+  {
+   "cell_type": "code",
+   "metadata": {},
+   "source": [
+    "# Save Figure 8.8 for the book reproduction (book_outputs/ch08/figure_8_8.png and .pdf)\n",
+    "book_dir <- file.path(Sys.getenv(\"BOOK_OUTPUT_DIR\", \"book_outputs\"), \"ch08\")\n",
+    "dir.create(book_dir, recursive = TRUE, showWarnings = FALSE)\n",
+    "for (fmt in c(\"png\", \"pdf\")) {\n",
+    "  file <- file.path(book_dir, paste0(\"figure_8_8.\", fmt))\n",
+    "  if (fmt == \"png\") png(file, width = 6, height = 6, units = \"in\", res = 300) else pdf(file, width = 6, height = 6)\n",
+    "  plot(x_train, y_train, type = \"p\", pch = 19, xlab = \"z\", ylab = \"g(z)\")\n",
+    "  points(x_train, pred_rf, col = 4, pch = 19)\n",
+    "  dev.off()\n",
+    "}"
+   ],
+   "id": "57ff6803",
+   "execution_count": null,
+   "outputs": []
   },
   {
    "cell_type": "markdown",
@@ -309,6 +367,25 @@
     "plot(x_train, y_train, type = \"p\", pch = 19, xlab = \"z\", ylab = \"g(z)\")\n",
     "points(x_train, pred_bt, col = 4, pch = 19)"
    ]
+  },
+  {
+   "cell_type": "code",
+   "metadata": {},
+   "source": [
+    "# Save Figure 8.9 for the book reproduction (book_outputs/ch08/figure_8_9.png and .pdf)\n",
+    "book_dir <- file.path(Sys.getenv(\"BOOK_OUTPUT_DIR\", \"book_outputs\"), \"ch08\")\n",
+    "dir.create(book_dir, recursive = TRUE, showWarnings = FALSE)\n",
+    "for (fmt in c(\"png\", \"pdf\")) {\n",
+    "  file <- file.path(book_dir, paste0(\"figure_8_9.\", fmt))\n",
+    "  if (fmt == \"png\") png(file, width = 6, height = 6, units = \"in\", res = 300) else pdf(file, width = 6, height = 6)\n",
+    "  plot(x_train, y_train, type = \"p\", pch = 19, xlab = \"z\", ylab = \"g(z)\")\n",
+    "  points(x_train, pred_bt, col = 4, pch = 19)\n",
+    "  dev.off()\n",
+    "}"
+   ],
+   "id": "01f180bb",
+   "execution_count": null,
+   "outputs": []
   },
   {
    "cell_type": "markdown",
@@ -451,6 +528,25 @@
     "plot(x_train, y_train, type = \"p\", pch = 19, xlab = \"z\", ylab = \"g(z)\")\n",
     "points(x_train, pred_nn, col = 4, pch = 19, )"
    ]
+  },
+  {
+   "cell_type": "code",
+   "metadata": {},
+   "source": [
+    "# Save Figure 8.12 for the book reproduction (book_outputs/ch08/figure_8_12.png and .pdf)\n",
+    "book_dir <- file.path(Sys.getenv(\"BOOK_OUTPUT_DIR\", \"book_outputs\"), \"ch08\")\n",
+    "dir.create(book_dir, recursive = TRUE, showWarnings = FALSE)\n",
+    "for (fmt in c(\"png\", \"pdf\")) {\n",
+    "  file <- file.path(book_dir, paste0(\"figure_8_12.\", fmt))\n",
+    "  if (fmt == \"png\") png(file, width = 6, height = 6, units = \"in\", res = 300) else pdf(file, width = 6, height = 6)\n",
+    "  plot(x_train, y_train, type = \"p\", pch = 19, xlab = \"z\", ylab = \"g(z)\")\n",
+    "  points(x_train, pred_nn, col = 4, pch = 19)\n",
+    "  dev.off()\n",
+    "}"
+   ],
+   "id": "9cb81bf7",
+   "execution_count": null,
+   "outputs": []
   },
   {
    "cell_type": "markdown",
