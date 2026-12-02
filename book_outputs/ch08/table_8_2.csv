@@ -1,0 +1,18 @@
+"row","Weight Lasso"
+"Constant",-0.097
+"Least Squares (basic)",0.274
+"Least Squares (flexible)",0.081
+"Lasso (basic)",0.000
+"Lasso (flexible)",-0.085
+"Post-Lasso (basic)",0.153
+"Post-Lasso (flexible)",0.000
+"LassoCV (basic)",0.000
+"Lasso CV (flexible)",0.000
+"Ridge CV (basic)",0.000
+"Ridge CV (flexible)",0.000
+"ElNet CV (basic)",0.000
+"ElNet CV (flexible)",0.000
+"Pruned Tree",0.000
+"Random Forest",0.319
+"Boosted Trees",0.292
+"Neural Net",0.000

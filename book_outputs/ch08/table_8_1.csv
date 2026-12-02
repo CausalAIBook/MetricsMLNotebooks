@@ -1,0 +1,17 @@
+"row","MSE","S.E.","R2"
+"Least Squares (basic)",0.228,0.016,0.288
+"Least Squares (flexible)",0.243,0.016,0.238
+"Lasso",0.234,0.015,0.267
+"Post-Lasso",0.233,0.015,0.271
+"Lasso (flexible)",0.235,0.015,0.265
+"Post-Lasso (flexible)",0.236,0.016,0.261
+"Cross-Validated lasso",0.230,0.015,0.279
+"Cross-Validated ridge",0.236,0.015,0.262
+"Cross-Validated elnet",0.231,0.015,0.276
+"Cross-Validated lasso (flexible)",0.232,0.015,0.275
+"Cross-Validated ridge (flexible)",0.233,0.015,0.271
+"Cross-Validated elnet (flexible)",0.231,0.015,0.276
+"Random Forest",0.232,0.015,0.275
+"Boosted Trees",0.231,0.015,0.278
+"Pruned Tree",0.249,0.016,0.220
+"Neural Net (Early)",0.249,0.016,0.221

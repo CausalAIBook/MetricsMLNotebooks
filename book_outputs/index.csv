@@ -14,3 +14,25 @@ chapter,item,file,notebook,language,book_page,notes
 4,Figure 4.1,ch04/figure_4_1.png;ch04/figure_4_1.pdf,PM2/r_orthogonal_orig.irnb,R,111,"seeded since 2026-10-30; replaces the figure in the book"
 4,Table 4.2,ch04/table_4_2.csv,PM2/r_heterogenous_wage_effects.irnb,R,116,
 4,Table 4.3,ch04/table_4_3.csv,PM2/r_heterogenous_wage_effects.irnb,R,116,"seeded since 2026-10-30; replaces the numbers in the book"
+8,Figure 8.6,ch08/figure_8_6.png;ch08/figure_8_6.pdf,PM3/r_functional_approximation_by_nn_and_rf.irnb,R,195,shallow tree
+8,Figure 8.7,ch08/figure_8_7.png;ch08/figure_8_7.pdf,PM3/r_functional_approximation_by_nn_and_rf.irnb,R,195,deep tree
+8,Figure 8.8,ch08/figure_8_8.png;ch08/figure_8_8.pdf,PM3/r_functional_approximation_by_nn_and_rf.irnb,R,196,random forest
+8,Figure 8.9,ch08/figure_8_9.png;ch08/figure_8_9.pdf,PM3/r_functional_approximation_by_nn_and_rf.irnb,R,197,boosted trees with 1000 steps
+8,Figure 8.12,ch08/figure_8_12.png;ch08/figure_8_12.pdf,PM3/r_functional_approximation_by_nn_and_rf.irnb,R,205,"neural network after 100 epochs (seeded); the early-stopping plot looks the same"
+8,Table 8.1,ch08/table_8_1.csv,PM3/r_ml_wage_prediction.irnb,R,214,"neural net seeded (seed 3, TensorFlow 2.21 with tf-keras as on Colab)"
+8,Table 8.2,ch08/table_8_2.csv,PM3/r_ml_wage_prediction.irnb,R,216,"Lasso weights only; the OLS weights are not reproducible (very sensitive), see README"
+9,Figure 9.1,ch09/figure_9_1.png;ch09/figure_9_1.pdf,book_outputs/figures_9_1_9_2.py,Python,232,"seeded simulation PM4/dml_illustration_sim.py (500 repetitions), run by the wrapper script"
+9,Figure 9.2,ch09/figure_9_2.png;ch09/figure_9_2.pdf,book_outputs/figures_9_1_9_2.py,Python,234,same simulation as Figure 9.1
+9,Number p. 236,ch09/numbers_p236.csv,PM4/r_dml_inference_for_gun_ownership.irnb,R,236,identical in Python
+9,Table 9.1,ch09/table_9_1.csv,PM4/r_dml_inference_for_gun_ownership.irnb,R,237,"neural nets seeded; values from TensorFlow 2.21 with tf-keras (as on Colab); other TensorFlow versions change the two DNN rows; book updated 2026-12"
+9,Table 9.2,ch09/table_9_2.csv,PM4/r_dml_inference_for_gun_ownership.irnb,R,238,"as Table 9.1; Ensemble = least squares model average"
+9,Number p. 247,ch09/numbers_p247.csv,PM4/r-dml-401k.irnb,R,247,the standard error is computed in the save cell (the notebook prints only the estimate)
+9,Table 9.3,ch09/table_9_3.csv,PM4/r-dml-401k.irnb,R,247,"Panel B RMSE Y of Tree and Forest corrected in the book 2026-12"
+10,Numbers p. 267,ch10/numbers_p267.csv,AC1/r-sensitivity-analysis-with-sensmakr-and-debiased-ml.irnb,R,267,"bias bound with the partial R2 values set in the notebook (0.13, 0.01); the R2 of violence on the controls is 0.0179 (book: 0.01, asked the authors)"
+10,Figure 10.6,ch10/figure_10_6.png;ch10/figure_10_6.pdf,AC1/r-sensitivity-analysis-with-sensmakr-and-debiased-ml.irnb,R,268,
+10,Number p. 280,ch10/numbers_p280.csv,AC1/r-proxy-controls.irnb,R,280,seeded
+11,Table 11.1,ch11/table_11_1.csv,AC2/r-debiased-ml-for-partially-linear-iv-model.irnb,R,295,
+11,Figure 11.2,ch11/figure_11_2.png;ch11/figure_11_2.pdf,AC2/r-weak-iv-experiments.irnb,R,299,
+11,Table 11.2,ch11/table_11_2.csv,AC2/r-dml-401k-IV.irnb,R,298,hand-coded IIVM section
+11,Numbers p. 302,ch11/numbers_p302.csv,AC2/r-debiased-ml-for-partially-linear-iv-model.irnb,R,302,"the usual region uses the rounded estimate and standard error, as in the book"
+11,Figure 11.3,ch11/figure_11_3.png;ch11/figure_11_3.pdf,AC2/r-debiased-ml-for-partially-linear-iv-model.irnb,R,303,

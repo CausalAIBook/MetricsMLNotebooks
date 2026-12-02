@@ -1,0 +1,8 @@
+"quantity","value","book_page"
+"R2 of peace on the controls after partialling out violence",0.13,267
+"R2 of violence on the controls",0.02,267
+"E[(Y - beta D)^2] (Lasso residuals)",0.0597,267
+"E[D^2] (Lasso residuals)",0.1402,267
+"bias bound (with the R2 values set above)",0.0236,267
+"beta (Lasso)",0.1003,267
+"lower bound beta - bias",0.0767,267

@@ -134,6 +134,8 @@ def main(argv):
     elif cmd == 'installs':
         r_cmds, py_cmds = [], []
         for nb in args:
+            if nb.endswith('.py'):  # plain scripts have no install commands
+                continue
             is_r = is_r_notebook(os.path.join(ROOT, nb))
             for c in code_cells(os.path.join(ROOT, nb)):
                 (r_cmds if is_r else py_cmds).extend(split_installs(c, is_r)[1])

@@ -1,0 +1,9 @@
+"panel","row","Lasso","Tree","Forest","Boost","Best","Ensemble"
+"A. Partially Linear Regression Model",Estimate,9418,8634,9112,8859,8859,9051
+"A. Partially Linear Regression Model",Std. Error,1476,1303,1281,1321,1321,1315
+"A. Partially Linear Regression Model",RMSE D,0.447,0.457,0.459,0.443,0.443,0.443
+"A. Partially Linear Regression Model",RMSE Y,58242,56819,55385,54154,54154,53917
+"B. Interactive Regression Model",Estimate,8860,7856,8349,7871,8204,8146
+"B. Interactive Regression Model",Std. Error,1347,1250,1502,1157,1144,1142
+"B. Interactive Regression Model",RMSE D,0.448,0.457,0.459,0.443,0.443,0.443
+"B. Interactive Regression Model",RMSE Y,58300,57293,54866,55112,54866,53804

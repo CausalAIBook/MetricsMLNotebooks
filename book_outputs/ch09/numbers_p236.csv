@@ -1,0 +1,2 @@
+"quantity","estimate","ci_lower","ci_upper","book_page"
+"OLS of log gun homicide rate on gun ownership proxy, no controls (95% CI with HC3)",0.302,0.277,0.327,236
