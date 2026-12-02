@@ -65,7 +65,7 @@
     "# One realization\n",
     "U <- rnorm(n)\n",
     "Z <- rnorm(n) # generate instrument\n",
-    "D <- beta * Z + U # generate endogenougs variable\n",
+    "D <- beta * Z + U # generate endogenous variable\n",
     "Y <- D + U # the true causal effect is 1\n",
     "\n",
     "summary(lm(D ~ Z)) # first stage is very weak here when we set beta = .1"
@@ -91,7 +91,7 @@
     "id": "G_O5sAa7-MN1"
    },
    "source": [
-    "Note that the instrument is weak here (strength of the instrument is controlled by setting $\\beta$) -- the t-stat is smaller than any rule-of-thumb suggested in the literature (e.g. $\\sqrt{10}$) ."
+    "Note that the instrument is weak here (strength of the instrument is controlled by setting $\\beta$) -- the t-stat is smaller than any rule-of-thumb suggested in the literature (e.g. $\\sqrt{10}$)."
    ]
   },
   {
@@ -123,7 +123,7 @@
     "for (i in 1:B) {\n",
     "  U <- rnorm(n)\n",
     "  Z <- rnorm(n) # generate instrument\n",
-    "  D <- beta * Z + U # generate endogenougs variable\n",
+    "  D <- beta * Z + U # generate endogenous variable\n",
     "  Y <- D + U # the true causal effect is 1\n",
     "  IVEst[i] <- coef(tsls(x = NULL, d = D, y = Y, z = Z))[1, 1]\n",
     "}"
