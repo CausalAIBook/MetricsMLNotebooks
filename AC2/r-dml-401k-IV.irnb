@@ -33,7 +33,7 @@
         "tags": []
       },
       "source": [
-        "## Impact of 401(k) on  Financial Wealth\n",
+        "## Impact of 401(k) on Financial Wealth\n",
         "\n",
         "We consider estimation of the effect of 401(k) participation\n",
         "on accumulated assets. 401(k) plans are pension accounts sponsored by employers. The key problem in determining the effect of participation in 401(k) plans on accumulated assets is saver heterogeneity coupled with the fact that the decision to enroll in a 401(k) is non-random. It is generally recognized that some people have a higher preference for saving than others. It also seems likely that those individuals with high unobserved preference for saving would be most likely to choose to participate in tax-advantaged retirement savings plans and would tend to have otherwise high amounts of accumulated assets. The presence of unobserved savings preferences with these properties then implies that conventional estimates that do not account for saver heterogeneity and endogeneity of participation will be biased upward, tending to overstate the savings effects of 401(k) participation.\n",
@@ -525,7 +525,7 @@
         "id": "25"
       },
       "source": [
-        "Recall if we want to do inference, we need to either use the theoretically driven penalty paramter for Lasso or perform cross-fitting."
+        "Recall if we want to do inference, we need to either use the theoretically driven penalty parameter for Lasso or perform cross-fitting."
       ]
     },
     {
@@ -634,7 +634,7 @@
         "    upper = point + 1.96 * stderr, # upper end of 95% confidence interval\n",
         "    `rmse y` = sqrt(mean(resy^2)), # RMSE of model that predicts outcome y\n",
         "    `rmse D` = sqrt(mean(resD^2)), # RMSE of model that predicts treatment D\n",
-        "    `rmse Z` = sqrt(mean(resZ^2)), # RMSE of model that predicts treatment D\n",
+        "    `rmse Z` = sqrt(mean(resZ^2)), # RMSE of model that predicts instrument Z\n",
         "    `accuracy D` = mean(abs(resD) < 0.5), # binary classification accuracy of model for D\n",
         "    `accuracy Z` = mean(abs(resZ) < 0.5) # binary classification accuracy of model for Z\n",
         "  )\n",
@@ -997,7 +997,7 @@
         "\n",
         "Now we turn toward robustness when the instrument is weak.\n",
         "\n",
-        "Ideally, we would do (semi) cross-fitting with AutoML in order to find good first-stage models and re-run DML with these models. Unfortunately this is not easy to do in R. In the case of semi cross-fitting, we can use R's H20 AutoML trained on the entire training set $y\\sim X$, $D \\sim X$, $Z\\sim X$ to determine the best model (eg ensemble), but H20 does not allow you to extract the best model so we can re-use that in DML.\n",
+        "Ideally, we would do (semi) cross-fitting with AutoML in order to find good first-stage models and re-run DML with these models. Unfortunately this is not easy to do in R. In the case of semi cross-fitting, we can use R's H2O AutoML trained on the entire training set $y\\sim X$, $D \\sim X$, $Z\\sim X$ to determine the best model (e.g. ensemble), but H2O does not allow you to extract the best model so we can re-use that in DML.\n",
         "\n",
         "Thus, in the below analysis of robust inference, we choose Boosted Trees as they perform well."
       ]
@@ -1017,7 +1017,7 @@
         "robust_inference <- function(point, stderr, resD, resy, resZ, grid, alpha = 0.05) {\n",
         "  # Inference in the partially linear IV model that is robust to weak identification.\n",
         "  # grid: grid of theta values to search over when trying to identify the confidence region\n",
-        "  # alpha: confidence level\n",
+        "  # alpha: significance level\n",
         "\n",
         "  n <- dim(X)[1]\n",
         "  thr <- qchisq(1 - alpha, df = 1)\n",
@@ -1158,7 +1158,7 @@
         "}\n",
         "\n",
         "get_dhat1 <- function(XZ1, DZ1, Xb, dreg1, type = NULL, DZ1factor = NULL) {\n",
-        "  # train a treamtent model on training data that received Z=1 and predict treatment on all data in test set\n",
+        "  # train a treatment model on training data that received Z=1 and predict treatment on all data in test set\n",
         "  if (mean(DZ1) < 1) { # it could be that D=1, whenever Z=1 deterministically\n",
         "    dreg1_ <- dreg1\n",
         "    if (is.null(DZ1factor)) {\n",
@@ -1183,11 +1183,11 @@
         "# DML for IIVM with D and Z as classifiers or regressors\n",
         "dml2_for_iivm <- function(x, d, z, y, dreg0, dreg1, yreg0, yreg1, zreg,\n",
         "                          trimming = 0.01, nfold = 5, method = \"classification\", dt = 0, bt = 0) {\n",
-        "  # this implements DML2 algorithm, where there moments are estimated via DML, before constructing\n",
-        "  # the pooled estimate of theta randomly split data into folds\n",
+        "  # this implements DML2 algorithm, where the moments are estimated via DML, before constructing\n",
+        "  # the pooled estimate of theta; randomly split data into folds\n",
         "\n",
         "  ## NB This method has many if statements to accommodate the various estimators we will use.\n",
-        "  ## Unlike Python's sklearn, all methods have idfferent default arguments in their predict functions.\n",
+        "  ## Unlike Python's sklearn, all methods have different default arguments in their predict functions.\n",
         "  ## See official R documentation for details.\n",
         "\n",
         "  yhat0 <- rep(0, length(y))\n",
@@ -1234,7 +1234,7 @@
         "      yhat1[I[[b]]] <- predict(yfit1, (Xb))\n",
         "\n",
         "      # train a treatment model on training data that received Z=0 and predict treatment on all data in test set\n",
-        "      # default type = \"response\", but for family binomial it's logg odds\n",
+        "      # default type = \"response\", but for family binomial it's log odds\n",
         "      dhat0[I[[b]]] <- get_dhat0(XZ0, DZ0, Xb, dreg0, type = \"response\")\n",
         "      dhat1[I[[b]]] <- get_dhat1(XZ1, DZ1, Xb, dreg1, type = \"response\")\n",
         "\n",
@@ -1750,9 +1750,9 @@
       "source": [
         "iivm_robust_inference <- function(point, stderr, yhat, Dhat, Zhat, resy, resD, resZ,\n",
         "                                  drZ, drD, X, Z, D, y, grid, alpha = 0.05) {\n",
-        "  # Inference in the partially linear IV model that is robust to weak identification.\n",
+        "  # Inference in the interactive IV model that is robust to weak identification.\n",
         "  # grid: grid of theta values to search over when trying to identify the confidence region\n",
-        "  # alpha: confidence level\n",
+        "  # alpha: significance level\n",
         "\n",
         "  n <- dim(X)[1]\n",
         "  thr <- qchisq(1 - alpha, df = 1)\n",
@@ -1828,7 +1828,7 @@
         "\n",
         "We run through IIVM using `DoubleML` below to illustrate. The `DoubleML` package internally builds on `mlr3`. We use the meta package `mlr3` to generate predictions with machine learning methods. A comprehensive introduction and description of the `mlr3` package is provided in the [mlr3book](https://mlr3book.mlr-org.com/). A list of all learners that you can use in `mlr3` can be found [here](https://mlr3extralearners.mlr-org.com/articles/learners/list_learners.html). The entry in the columns *mlr3 Package* and *Packages* indicate which packages must be installed/loaded in your R session.\n",
         "\n",
-        "You find additional information about `DoubleML` on the package on the package website https://docs.doubleml.org/ and the R documentation page https://docs.doubleml.org/r/stable/."
+        "You find additional information about the `DoubleML` package on the package website https://docs.doubleml.org/ and the R documentation page https://docs.doubleml.org/r/stable/."
       ]
     },
     {
@@ -2093,7 +2093,7 @@
         "r0_hat <- as.matrix(dml_mliivm$predictions$ml_r0) # predictions of r_0(z=0, X)\n",
         "r1_hat <- as.matrix(dml_mliivm$predictions$ml_r1) # predictions of r_0(z=1, X)\n",
         "r_hat <- z * r1_hat + (1 - z) * r0_hat # predictions of r_0\n",
-        "m_hat <- as.matrix(dml_mliivm$predictions$ml_m) # predictions of m_o"
+        "m_hat <- as.matrix(dml_mliivm$predictions$ml_m) # predictions of m_0"
       ]
     },
     {
@@ -2172,9 +2172,8 @@
       },
       "outputs": [],
       "source": [
-        "# needed to run boosting\n",
-        "remotes::install_github(\"mlr-org/mlr3extralearners\")\n",
-        "install.packages(\"mlr3extralearners\")\n",
+        "# needed to run boosting; mlr3extralearners is not on CRAN, install it from the mlr-org repository on r-universe\n",
+        "install.packages(\"mlr3extralearners\", repos = c(\"https://mlr-org.r-universe.dev\", getOption(\"repos\")))\n",
         "install.packages(\"mboost\")"
       ]
     },
@@ -2261,7 +2260,7 @@
         "r0_hat <- as.matrix(dml_mliivm$predictions$ml_r0) # predictions of r_0(Z=0, X)\n",
         "r1_hat <- as.matrix(dml_mliivm$predictions$ml_r1) # predictions of r_0(Z=1, X)\n",
         "r_hat <- z * r1_hat + (1 - z) * r0_hat # predictions of r_0\n",
-        "m_hat <- as.matrix(dml_mliivm$predictions$ml_m) # predictions of m_o\n",
+        "m_hat <- as.matrix(dml_mliivm$predictions$ml_m) # predictions of m_0\n",
         "\n",
         "# cross-fitted RMSE: outcome\n",
         "forest_y_mliivm <- sqrt(mean((y - g_hat)^2))\n",
@@ -2296,7 +2295,7 @@
         "r0_hat <- as.matrix(dml_mliivm$predictions$ml_r0) # predictions of r_0(Z=0, X)\n",
         "r1_hat <- as.matrix(dml_mliivm$predictions$ml_r1) # predictions of r_0(Z=1, X)\n",
         "r_hat <- z * r1_hat + (1 - z) * r0_hat # predictions of r_0\n",
-        "m_hat <- as.matrix(dml_mliivm$predictions$ml_m) # predictions of m_o\n",
+        "m_hat <- as.matrix(dml_mliivm$predictions$ml_m) # predictions of m_0\n",
         "\n",
         "# cross-fitted RMSE: outcome\n",
         "tree_y_mliivm <- sqrt(mean((y - g_hat)^2))\n",
@@ -2331,7 +2330,7 @@
         "r0_hat <- as.matrix(dml_mliivm$predictions$ml_r0) # predictions of r_0(Z=0, X)\n",
         "r1_hat <- as.matrix(dml_mliivm$predictions$ml_r1) # predictions of r_0(Z=1, X)\n",
         "r_hat <- z * r1_hat + (1 - z) * r0_hat # predictions of r_0\n",
-        "m_hat <- as.matrix(dml_mliivm$predictions$ml_m) # predictions of m_o\n",
+        "m_hat <- as.matrix(dml_mliivm$predictions$ml_m) # predictions of m_0\n",
         "\n",
         "# cross-fitted RMSE: outcome\n",
         "boost_y_mliivm <- sqrt(mean((y - g_hat)^2))\n",
