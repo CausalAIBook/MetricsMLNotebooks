@@ -13,7 +13,7 @@
     "\n",
     "\n",
     "1.   Illustrate the connection between autoencoders and classical *Principal Component Analysis (PCA)*\n",
-    "3.   Train a non-linear auto-encoder that uses a deep neural network\n",
+    "2.   Train a non-linear auto-encoder that uses a deep neural network\n",
     "\n",
     "### Overview\n",
     "As explained in the text, autoencoders are a way of discovering *latent, low-dimensional structure* in a dataset. In particular, a random data vector $X \\in \\mathbb{R}^d$ can be said to have low-dimensional structure if we can find some functions $f: \\mathbb{R}^d \\to \\mathbb{R}^k$ and $g: \\mathbb{R}^k \\to \\mathbb{R}^d$, with $k \\ll d$, such that \n",
@@ -22,7 +22,7 @@
     "In other words, $f(X)$ is a parsimonious, $k$-dimensional representation of $X$ that contains all of the information necessary to approximately reconstruct the full vector $X$. Traditionally, $f(X)$ is called an *encoding* of $X$.\n",
     "\n",
     "It turns out that this is meaningless unless we restrict what kinds of functions $f$ and $g$ are allowed to be, because it's possible to write down some (completely ugly) one-to-one function $\\mathbb{R}^d \\to \\mathbb{R}^1$ for any $d$. This gives rise to the notion of *autoencoders* where, given some sets of reasonable functions $F$ and $G$, we aim to minimize\n",
-    "$$\\mathbb{E}[\\mathrm{loss}(X, f(g(X))]$$\n",
+    "$$\\mathbb{E}[\\mathrm{loss}(X, g(f(X)))]$$\n",
     "over functions $f \\in F$ and $g \\in G$. As usual, this is done by minimizing the sample analog.\n",
     "\n",
     "\n"
@@ -40,7 +40,7 @@
     "It turns out that linear autoencoders are the same as PCA. Let's do a small sanity check to verify this. In particular, let's perform PCA two ways: first using a standard (linear algebra) toolkit, and second as a linear autoencoder using a neural network library.\n",
     "If all goes well, they should give you the same reconstructions!\n",
     "\n",
-    "To make it a bit more fun, we will use the [*Labeled Faces in the Wild*](https://www.kaggle.com/jessicali9530/celeba-dataset) dataset which consists of standardized images of roughly 5,000 celebrities' faces. In this data, PCA amounts to looking for a small number of \"proto-faces\" such that a linear combination of them can accurately reconstruct any celebrity's face."
+    "To make it a bit more fun, we will use the [*Labeled Faces in the Wild*](https://www.kaggle.com/datasets/jessicali9530/lfw-dataset) dataset which consists of standardized images of roughly 5,000 celebrities' faces. In this data, PCA amounts to looking for a small number of \"proto-faces\" such that a linear combination of them can accurately reconstruct any celebrity's face."
    ]
   },
   {
@@ -93,6 +93,14 @@
    "outputs": [],
    "source": [
     "library(reticulate)\n",
+    "library(keras)\n",
+    "\n",
+    "# The R package keras needs TensorFlow with Keras 2: let reticulate set up Python 3.12 with TensorFlow and\n",
+    "# tf-keras (e.g. on Colab), and scikit-learn and pillow for the data; ignored if RETICULATE_PYTHON points to\n",
+    "# a Python with these packages already.\n",
+    "# TensorFlow 2.21: newer versions need numpy 2, which the R package keras does not support\n",
+    "py_require(c(\"tensorflow==2.21.*\", \"tf-keras==2.21.*\", \"scikit-learn\", \"pillow\"), python_version = \"3.12\")\n",
+    "py_require_legacy_keras()\n",
     "\n",
     "# Import Python's sklearn.datasets\n",
     "sklearn <- import(\"sklearn.datasets\")\n",
@@ -263,7 +271,8 @@
    },
    "outputs": [],
    "source": [
-    "library(keras)\n",
+    "# Seed for reproducible weights and training (sets the R, Python, NumPy and TensorFlow seeds)\n",
+    "tensorflow::set_random_seed(123)\n",
     "\n",
     "encoding_dimension <- 64\n",
     "input_image <- layer_input(shape = n_features)\n",
@@ -273,14 +282,6 @@
     "autoencoder %>% compile(\n",
     "  optimizer = \"adam\",\n",
     "  loss = \"mse\"\n",
-    ")\n",
-    "autoencoder %>% fit(\n",
-    "  design_matrix,\n",
-    "  design_matrix,\n",
-    "  epochs = 50,\n",
-    "  batch_size = 256,\n",
-    "  shuffle = TRUE,\n",
-    "  verbose = 0\n",
     ")"
    ]
   },
@@ -329,7 +330,7 @@
     "# Do visual comparison\n",
     "image_height <- 62\n",
     "image_width <- 47\n",
-    "image1 <- matrix(reconstructions[[4]], nrow = image_height, ncol = image_width)\n",
+    "image1 <- matrix(reconstructions[[5]], nrow = image_height, ncol = image_width)\n",
     "image2 <- t(matrix(reconstruction, nrow = image_width, ncol = image_height))\n",
     "\n",
     "images <- list(image1, image2)\n",
@@ -337,9 +338,10 @@
     "\n",
     "\n",
     "# Do numeric comparison\n",
-    "# We also normalize the black/white gradient to take values in [0,1] (divide by 255)\n",
-    "img1 <- as.numeric(reconstructions[[4]]) / 255\n",
-    "img2 <- as.numeric(reconstruction) / 255\n",
+    "# The black/white gradient already takes values in [0,1]. The images are stored row by row in the design matrix,\n",
+    "# so we transpose the PCA reconstruction to compare the same pixels\n",
+    "img1 <- as.numeric(t(reconstructions[[5]]))\n",
+    "img2 <- as.numeric(reconstruction)\n",
     "mse <- mean((img1 - img2)^2)\n",
     "mse"
    ]
@@ -369,6 +371,9 @@
    "outputs": [],
    "source": [
     "library(tensorflow)\n",
+    "\n",
+    "# Seed for reproducible weights and training (sets the R, Python, NumPy and TensorFlow seeds)\n",
+    "tensorflow::set_random_seed(123)\n",
     "\n",
     "# Use a nonlinear neural network\n",
     "n_features <- 2914\n",
@@ -402,13 +407,14 @@
     "reconstruction <- predict(autoencoder, matrix(face_vector, nrow = 1))\n",
     "\n",
     "# Do visual comparison\n",
-    "plot_faces(list(reconstructions[[4]], t(matrix(reconstruction, nrow = image_width, ncol = image_height))),\n",
+    "plot_faces(list(reconstructions[[5]], t(matrix(reconstruction, nrow = image_width, ncol = image_height))),\n",
     "           n_row = 1, n_col = 2, width = image_width, height = image_height)\n",
     "\n",
     "# Do numeric comparison\n",
-    "# We also normalize the black/white gradient to take values in [0,1] (divide by 255)\n",
-    "img1 <- as.numeric(reconstructions[[4]]) / 255\n",
-    "img2 <- as.numeric(reconstruction) / 255\n",
+    "# The black/white gradient already takes values in [0,1]. The images are stored row by row in the design matrix,\n",
+    "# so we transpose the PCA reconstruction to compare the same pixels\n",
+    "img1 <- as.numeric(t(reconstructions[[5]]))\n",
+    "img2 <- as.numeric(reconstruction)\n",
     "mse <- mean((img1 - img2)^2)\n",
     "mse"
    ]
