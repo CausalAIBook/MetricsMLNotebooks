@@ -404,7 +404,7 @@
     "\n",
     "# Hypothetical values of partial R2s\n",
     "r2_yc <- .13\n",
-    "r2_dc <- .01\n",
+    "r2_dc <- .02\n",
     "\n",
     "# Elements of the bias equation\n",
     "kappa <- (r2_yc * r2_dc) / (1 - r2_dc)\n",
