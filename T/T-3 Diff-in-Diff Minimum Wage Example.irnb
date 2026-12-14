@@ -97,7 +97,9 @@
    "source": [
     "data <- read.csv(\"https://raw.githubusercontent.com/CausalAIBook/MetricsMLNotebooks/main/data/minwage_data.csv\",\n",
     "                 row.names = 1)\n",
-    "data <- data.table(data)"
+    "data <- data.table(data)\n",
+    "\n",
+    "data[, region := factor(region, levels = 1:4)]"
    ]
   },
   {
@@ -177,9 +179,9 @@
     "treat6 <- subset(data, (G == 2004) & (year == 2006))\n",
     "treat7 <- subset(data, (G == 2004) & (year == 2007))\n",
     "\n",
-    "cont1 <- subset(data, (G == 0 | G > 2001) & (year == 2001))\n",
-    "cont2 <- subset(data, (G == 0 | G > 2002) & (year == 2002))\n",
-    "cont3 <- subset(data, (G == 0 | G > 2003) & (year == 2003))\n",
+    "cont1 <- subset(data, (G == 0 | G > 2001) & (G != 2004) & (year == 2001))\n",
+    "cont2 <- subset(data, (G == 0 | G > 2002) & (G != 2004) & (year == 2002))\n",
+    "cont3 <- subset(data, (G == 0 | G > 2003) & (G != 2004) & (year == 2003))\n",
     "cont4 <- subset(data, (G == 0 | G > 2004) & (year == 2004))\n",
     "cont5 <- subset(data, (G == 0 | G > 2005) & (year == 2005))\n",
     "cont6 <- subset(data, (G == 0 | G > 2006) & (year == 2006))\n",
@@ -320,8 +322,7 @@
    "source": [
     "### Estimation of the ATET with DML\n",
     "\n",
-    "We estimate the ATET of the county level minimum wage being larger than the federal minimum with the DML algorithm presented in Section 16.3 in the book. This requires estimation of the nuisance functions $E[Y|D=0,X]$, $E[D|X]$ as well as $P(D = 1)$. For the conditional expectation functions, we will consider different modern ML regression methods, namely: Constant (= no controls); a linear combination of the controls; an expansion of the raw control variables including all third order interactions; Lasso (CV); Ridge (CV); Random Forest; Shallow Tree; Deep Tree; and CV Tree.\n",
-    "The methods indicated with CV have their tuning parameter selected by cross-validation.\n",
+    "We estimate the ATET of the county level minimum wage being larger than the federal minimum with the DML algorithm. This requires estimation of the nuisance functions $E[\\Delta Y|D=0,X]$, $E[D|X]$ as well as $P(D = 1)$. For the conditional expectation functions, we will consider different modern ML regression methods, namely: Constant (= no controls); a linear combination of the controls; an expansion interacting continuous controls with region dummies; Lasso based on cubic expansion (CV); Ridge based on a cubic expansion (CV); Random Forest; Shallow Tree; Deep Tree; and CV Tree. The methods indicated with CV have their tuning parameter selected by cross-validation.\n",
     "\n",
     "The following code block implements the DML cross-fitting procedure."
    ]
@@ -475,8 +476,8 @@
     "    y_gd0x_fit[indk, 2] <- predict(lmXyk, newdata = ktest)\n",
     "\n",
     "    # 3) Region specific linear index\n",
-    "    lmRXyk <- lm(treated ~ region * (lemp.0 + lpop.0 + lavg_pay.0),\n",
-    "      data = ktrain\n",
+    "    lmRXyk <- lm(dy ~ region * (lemp.0 + lpop.0 + lavg_pay.0),\n",
+    "      data = ktrain0\n",
     "    )\n",
     "    y_gd0x_fit[indk, 3] <- predict(lmRXyk, newdata = ktest)\n",
     "\n",
@@ -503,7 +504,7 @@
     "\n",
     "    # 8) Tree (small tree)\n",
     "    stXyk <- rpart(dy ~ region + lemp.0 + lpop.0 + lavg_pay.0,\n",
-    "      data = ktrain, method = \"anova\",\n",
+    "      data = ktrain0, method = \"anova\",\n",
     "      control = rpart.control(maxdepth = 3, cp = 0, xval = 0, minsplit = 10)\n",
     "    )\n",
     "    y_gd0x_fit[indk, 8] <- predict(stXyk, ktest)\n",
@@ -542,6 +543,13 @@
     "     / (pd_fit * (1 - dgx_fit[, which.min(rmse_d[ii, ])]))) *\n",
     "      (usedata$dy - y_gd0x_fit[, which.min(rmse_y[ii, ])])\n",
     "  ) / att_den\n",
+    "\n",
+    "  phihat <- phihat -\n",
+    "    outer(\n",
+    "      as.vector(usedata$treated / pd_fit),\n",
+    "      as.vector(att[ii, ])\n",
+    "    ) / att_den\n",
+    "\n",
     "  se_att[ii, ] <- sqrt(colMeans((phihat^2)) / n)\n",
     "}"
    ]
@@ -617,8 +625,7 @@
     "id": "nxlhGchj4n-9"
    },
    "source": [
-    "Here we see that the Deep Tree systematically performs worse in terms of cross-fit predictions than the other learners for both tasks and that Expansion performs similarly poorly for the outcome prediction. It also appears there is some signal in the regressors, especially for the propensity score, as all methods outside of Deep Tree and Expansion produce smaller RMSEs than the No Controls baseline. The other methods all produce similar RMSEs, with a small edge going to Ridge and Lasso. While it would be hard to reliably conclude which of the relatively good performing methods is statistically best here, one could exclude Expansion and Deep Tree from further consideration on the basis of out-of-sample performance suggesting\n",
-    "they are doing a poor job approximating the nuisance functions. Best (or a different ensemble) provides a good baseline that is principled in the sense that one could pre-commit to using the best learners without having first looked at the subsequent estimation results."
+    "Here we see that Deep Tree produces the largest cross-fit RMSE for both tasks in every period. Random Forest also produces larger RMSEs than the No Controls baseline for outcome prediction in every period. Basic, Expansion, Lasso, and Ridge perform similarly, with modest improvements over No Controls for outcome prediction in 2005–2007 and clearer improvements for propensity score prediction in all four periods. There is thus evidence of predictive information in the regressors, especially for the propensity score. While it would be hard to reliably conclude which of the relatively good performing methods is statistically best here, the cross-fit results suggest that Deep Tree is a poor choice for approximating the nuisance functions in this application. Best (or a different ensemble) provides a principled baseline in the sense that one could pre-commit to selecting learners on predictive performance without having first looked at the subsequent estimation results."
    ]
   },
   {
@@ -666,9 +673,9 @@
     "id": "euBQPSYs47iZ"
    },
    "source": [
-    "Here, we see that the majority of methods provide point estimates that suggest the effect of the minimum wage increase leads to decreases in youth employment with small effects in the initial period that become larger in the years following the treatment. This pattern seems economically plausible as it may take time for firms to adjust employment and other input choices in response to a minimum wage change. The methods that produce estiamtes that are not consistent with this pattern are Deep Tree and Expansion which are both suspect as they systematically underperform in terms of having poor cross-fit prediction performance. In terms of point estimates, the other pattern that emerges is that all estimates that use the covariates produce ATET estimates that are systematically smaller in magnitude than the No Controls baseline, suggesting that failing to include the controls may lead to overstatement of treatment effects in this example.\n",
+    "Here we see that the majority of methods provide negative point estimates that are smaller in magnitude in the initial treatment year than in subsequent years. For Best, the estimated effects are approximately −0.023 in 2004 and −0.048, −0.052, and −0.052 in 2005–2007, respectively. This pattern seems economically plausible as it may take time for firms to adjust employment and other input choices in response to the minimum wage change. Deep Tree produces much less precise estimates, consistent with its poor cross-fit prediction performance. Apart from Deep Tree, all methods using covariates produce estimates that are smaller in magnitude than the No Controls baseline in every year, suggesting that failing to include controls may overstate treatment effects in this example.\n",
     "\n",
-    "Turning to inference, we would reject the hypothesis of no minimum wage effect two or more years after the change at the 5% level, even after multiple testing correction, if we were to focus on the row \"Best\" (or many of the other individual rows). Focusing on \"Best\" is a reasonable ex ante strategy that could be committed to prior to conducting any analysis. It is, of course, reassuring that this broad conclusion is also obtained using many of the individual learners suggesting some robustness to the exact choice of learner made."
+    "Turning to inference, individual tests based on Best reject the hypothesis of no minimum wage effect in 2005 and 2006 at the 5\\% level. After applying a Bonferroni correction across the four post-treatment years, we reject only for 2006. Focusing on Best is a reasonable ex ante strategy that could be committed to prior to conducting the treatment-effect analysis. Many of the other learners produce similar negative estimates for 2005–2007, although the strength of the statistical evidence varies across learners and years."
    ]
   },
   {
@@ -866,8 +873,8 @@
     "    y_gd0x_fit[indk, 2] <- predict(lmXyk, newdata = ktest)\n",
     "\n",
     "    # 3) Region specific linear index\n",
-    "    lmRXyk <- lm(treated ~ region * (lemp.0 + lpop.0 + lavg_pay.0),\n",
-    "      data = ktrain\n",
+    "    lmRXyk <- lm(dy ~ region * (lemp.0 + lpop.0 + lavg_pay.0),\n",
+    "      data = ktrain0\n",
     "    )\n",
     "    y_gd0x_fit[indk, 3] <- predict(lmRXyk, newdata = ktest)\n",
     "\n",
@@ -894,7 +901,7 @@
     "\n",
     "    # 8) Tree (small tree)\n",
     "    stXyk <- rpart(dy ~ region + lemp.0 + lpop.0 + lavg_pay.0,\n",
-    "      data = ktrain, method = \"anova\",\n",
+    "      data = ktrain0, method = \"anova\",\n",
     "      control = rpart.control(maxdepth = 3, cp = 0, xval = 0, minsplit = 10)\n",
     "    )\n",
     "    y_gd0x_fit[indk, 8] <- predict(stXyk, ktest)\n",
@@ -918,9 +925,9 @@
     "  att_num <- c(\n",
     "    colMeans(((usedata$treated - dgx_fit) / ((pd_fit %*% matrix(1, 1, 9)) * (1 - dgx_fit))) *\n",
     "               (usedata$dy - y_gd0x_fit)),\n",
-    "    mean(((usedata$treated - dgx_fit[, which.min(rmse_d[ii, ])])\n",
-    "          / (pd_fit * (1 - dgx_fit[, which.min(rmse_d[ii, ])]))) *\n",
-    "           (usedata$dy - y_gd0x_fit[, which.min(rmse_y[ii, ])]))\n",
+    "    mean(((usedata$treated - dgx_fit[, which.min(rmse_d_p[ii, ])])\n",
+    "          / (pd_fit * (1 - dgx_fit[, which.min(rmse_d_p[ii, ])]))) *\n",
+    "           (usedata$dy - y_gd0x_fit[, which.min(rmse_y_p[ii, ])]))\n",
     "  )\n",
     "  att_den <- mean(usedata$treated / pd_fit)\n",
     "\n",
@@ -929,10 +936,18 @@
     "  phihat <- cbind(\n",
     "    ((usedata$treated - dgx_fit) / ((pd_fit %*% matrix(1, 1, 9)) * (1 - dgx_fit))) *\n",
     "      (usedata$dy - y_gd0x_fit),\n",
-    "    ((usedata$treated - dgx_fit[, which.min(rmse_d[ii, ])])\n",
-    "     / (pd_fit * (1 - dgx_fit[, which.min(rmse_d[ii, ])]))) *\n",
-    "      (usedata$dy - y_gd0x_fit[, which.min(rmse_y[ii, ])])\n",
+    "    ((usedata$treated - dgx_fit[, which.min(rmse_d_p[ii, ])])\n",
+    "     / (pd_fit * (1 - dgx_fit[, which.min(rmse_d_p[ii, ])]))) *\n",
+    "      (usedata$dy - y_gd0x_fit[, which.min(rmse_y_p[ii, ])])\n",
     "  ) / att_den\n",
+    "\n",
+    "  phihat <- phihat -\n",
+    "    outer(\n",
+    "      as.vector(usedata$treated / pd_fit),\n",
+    "      as.vector(att_p[ii, ])\n",
+    "    ) / att_den\n",
+    "\n",
+    "\n",
     "  se_att_p[ii, ] <- sqrt(colMeans((phihat^2)) / n)\n",
     "}"
    ]
@@ -984,7 +999,9 @@
     "id": "k0jGwOFO6NZD"
    },
    "source": [
-    "Here we see broad agreement across all methods in the sense of returning point estimates that are small in magnitude and small relative to standard errors. In no case would we reject the hypothesis that the pre-event effect in 2002 is different from zero at usual levels of significance. We note that failing to reject the hypothesis of no pre-event effects certainly does not imply that the conditional DiD assumption is in fact satisfied. For example, confidence intervals include values that would be consistent with relatively large pre-event effects. However, it is reassuring to see that there is not strong evidence of a violation of the underlying identifying assumption."
+    "Most methods return placebo estimates that are small in magnitude and small relative to their standard errors. Deep Tree is an exception in magnitude, with a point estimate of approximately 0.099, but its standard error is also large at approximately 0.081. In no case would we reject the hypothesis that the pre-event effect in 2002 is zero at usual significance levels.\n",
+    "\n",
+    "For Best, the placebo estimate is approximately −0.0013, with a standard error of 0.0137 and a 95% confidence interval of approximately [−0.028, 0.025]. Failing to reject the hypothesis of no pre-event effects does not imply that conditional parallel trends holds. Even this confidence interval includes pre-event differences that could be substantively meaningful. Nevertheless, the exercise does not provide strong evidence against the identifying assumption."
    ]
   }
  ],
