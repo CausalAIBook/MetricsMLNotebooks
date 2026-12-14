@@ -81,8 +81,9 @@
     "library(keras)\n",
     "\n",
     "# The R package keras needs TensorFlow with Keras 2: let reticulate set up Python 3.12 with TensorFlow and\n",
-    "# tf-keras (e.g. on Colab); ignored if RETICULATE_PYTHON points to a Python with TensorFlow already\n",
-    "reticulate::py_require(python_version = \"3.12\")\n",
+    "# tf-keras (e.g. on Colab); ignored if RETICULATE_PYTHON points to a Python with TensorFlow already.\n",
+    "# TensorFlow 2.21: newer versions need numpy 2, which the R package keras does not support\n",
+    "reticulate::py_require(c(\"tensorflow==2.21.*\", \"tf-keras==2.21.*\"), python_version = \"3.12\")\n",
     "py_require_legacy_keras()"
    ]
   },
