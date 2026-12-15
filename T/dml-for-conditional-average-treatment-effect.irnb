@@ -23,6 +23,13 @@
   },
   {
    "cell_type": "markdown",
+   "metadata": {},
+   "source": [
+    "**Note:** The figures in Chapter 16 of the book are based on the Python notebook of this chapter, so the numbers here differ from those in the book."
+   ]
+  },
+  {
+   "cell_type": "markdown",
    "metadata": {
     "id": "ibFWChhelwi4"
    },
@@ -193,7 +200,7 @@
     "\n",
     "2.-3. regression functions $\\mu_0(1,z)$ and $\\mu_0(0,z)$.  \n",
     "\n",
-    "We use the cross-fitting procedure with $K=2$ holds. For definition of cross-fitting with $K$ folds, check the sample splitting in ```DML2.for.PLM``` function defined in https://www.kaggle.com/victorchernozhukov/debiased-ml-for-partially-linear-model-in-r\n",
+    "We use the cross-fitting procedure with $K=2$ folds.\n",
     "\n",
     "For each function, we try random forest.\n"
    ]
@@ -227,14 +234,13 @@
     "  mu1_hat <- rep(1, N)\n",
     "  # Propensity score\n",
     "  s_hat <- rep(1, N)\n",
-    "  seed <- 1\n",
     "  ## define sample splitting\n",
     "  set.seed(seed)\n",
     "  inds_train <- sample(1:N, floor(N / 2))\n",
     "  inds_eval <- setdiff(1:N, inds_train)\n",
     "\n",
     "  print(\"Estimate treatment probability, first half\")\n",
-    "  ## conditional probability of 401 k eligibility (i.e., propensity score) based on random forest\n",
+    "  ## conditional probability of 401 k eligibility (i.e., propensity score) based on lasso\n",
     "  fitted_lasso_pscore <- rlassologit(as.formula(paste0(d_name, \"~\", form_z)), data = data[inds_train, ])\n",
     "\n",
     "  s_hat[inds_eval] <- predict(fitted_lasso_pscore, data[inds_eval, ], type = \"response\")\n",
@@ -306,10 +312,10 @@
     "  print(\"Estimate treatment probability, first half\")\n",
     "  ## conditional probability of 401 k eligibility (i.e., propensity score) based on random forest\n",
     "  Df <- as.factor(as.character(D))\n",
-    "  fitted_rf_pscore <- randomForest(Z, Df, subset = inds_train)\n",
+    "  fitted_rf_pscore <- randomForest(Z[inds_train, ], Df[inds_train])\n",
     "  s_hat[inds_eval] <- predict(fitted_rf_pscore, Z[inds_eval, ], type = \"prob\")[, 2]\n",
     "  print(\"Estimate treatment probability, second half\")\n",
-    "  fitted_rf <- randomForest(Z, Df, subset = inds_eval)\n",
+    "  fitted_rf_pscore <- randomForest(Z[inds_eval, ], Df[inds_eval])\n",
     "  s_hat[inds_train] <- predict(fitted_rf_pscore, Z[inds_train, ], type = \"prob\")[, 2]\n",
     "\n",
     "  ## conditional expected net financial assets (i.e.,  regression function) based on random forest\n",
@@ -320,12 +326,12 @@
     "  covariates0 <- cbind(Z, D = rep(0, N))\n",
     "\n",
     "  print(\"Estimate expectation function, first half\")\n",
-    "  fitted_rf_mu <- randomForest(cbind(Z, D), Y, subset = inds_train)\n",
+    "  fitted_rf_mu <- randomForest(covariates[inds_train, ], Y[inds_train])\n",
     "  mu1_hat[inds_eval] <- predict(fitted_rf_mu, covariates1[inds_eval, ])\n",
     "  mu0_hat[inds_eval] <- predict(fitted_rf_mu, covariates0[inds_eval, ])\n",
     "\n",
     "  print(\"Estimate expectation function, second half\")\n",
-    "  fitted_rf_mu <- randomForest(cbind(Z, D), Y, subset = inds_eval)\n",
+    "  fitted_rf_mu <- randomForest(covariates[inds_eval, ], Y[inds_eval])\n",
     "  mu1_hat[inds_train] <- predict(fitted_rf_mu, covariates1[inds_train, ])\n",
     "  mu0_hat[inds_train] <- predict(fitted_rf_mu, covariates0[inds_train, ])\n",
     "\n",
@@ -345,19 +351,16 @@
    "source": [
     "In Step 2, we approximate $Y(\\eta_0)$ by a vector of basis functions. There are two use cases:\n",
     "****\n",
-    "2.A. Group Average Treatment Effect, described above\n",
+    "2.A. Group Average Treatment Effect, described below\n",
     "\n",
     "\n",
-    "2.B. Average Treatment Effect conditional on income value. There are three smoothing options:\n",
+    "2.B. Average Treatment Effect conditional on income value. There are two smoothing options:\n",
     "\n",
-    "1. splines offered in ```least_squares_splines```\n",
+    "1. splines with the number of knots chosen by cross-validation ```least_squares_splines```\n",
     "\n",
     "2. orthogonal polynomials with the highest degree chosen by cross-validation ```least_squares_series```\n",
     "\n",
-    "3. standard polynomials with the highest degree input by user ```least_squares_series_old```\n",
-    "\n",
-    "\n",
-    "The default option is option 3."
+    "We show both."
    ]
   },
   {
@@ -439,8 +442,6 @@
     "  return(quantile(tmaxs, 1 - alpha))\n",
     "}\n",
     "\n",
-    "# This function computes the square root of a symmetric matrix using the spectral decomposition;\n",
-    "\n",
     "group_average_treatment_effect <- function(X, Y, max_grid = 5, alpha = 0.05, B = 10000) {\n",
     "  grid <- quantile(X, probs = c((0:max_grid) / max_grid))\n",
     "  Xraw <- matrix(NA, nrow = length(Y), ncol = length(grid) - 1)\n",
@@ -517,7 +518,7 @@
     "tes_ucb <- res$ghat_upper\n",
     "tes_lev <- c(\"0%-20%\", \"20%-40%\", \"40%-60%\", \"60%-80%\", \"80%-100%\")\n",
     "\n",
-    "plot(c(1, 5), las = 2, xlim = c(0.6, 5.4), ylim = c(.05, 2.09),  type = \"n\", xlab = \"Income group\",\n",
+    "plot(c(1, 5), las = 2, xlim = c(0.6, 5.4), ylim = c(min(tes_lcb, 0), max(tes_ucb)),  type = \"n\", xlab = \"Income group\",\n",
     "     ylab = \"Average Effect on NET TFA (per 10 K)\",\n",
     "     main = \"Group Average Treatment Effects on NET TFA\",\n",
     "     xaxt = \"n\")\n",
@@ -529,11 +530,9 @@
     "}\n",
     "abline(h = 0)\n",
     "\n",
-    "legend(2.5, 2.0,\n",
+    "legend(\"topleft\",\n",
     "       c(\"Regression Estimate\", \"95% Simultaneous Confidence Interval\", \"95% Pointwise Confidence Interval\"),\n",
-    "       col = c(1, 4, 2), lwd = c(4, 3, 3), horiz = FALSE, bty = \"n\", cex = 0.8)\n",
-    "\n",
-    "dev.off()"
+    "       col = c(1, 4, 2), lwd = c(4, 3, 3), horiz = FALSE, bty = \"n\", cex = 0.8)"
    ]
   },
   {
@@ -573,7 +572,7 @@
     "    fit <- lm(formula.pol)\n",
     "    cv_pol[degree] <- sum((fit$res / (1 - hatvalues(fit)))^2)\n",
     "  }\n",
-    "  ## Number of knots chosen by cross-validation\n",
+    "  ## Degree chosen by cross-validation\n",
     "  cv_degree <- which.min(cv_pol)\n",
     "  ## Estimate coefficients\n",
     "  formula.pol <- Y ~ poly(X, cv_degree)\n",
@@ -594,6 +593,7 @@
    },
    "outputs": [],
    "source": [
+    "# This function computes the square root of a symmetric matrix using the spectral decomposition\n",
     "msqrt <- function(C) {\n",
     "  Ceig <- eigen(C)\n",
     "  return(Ceig$vectors %*% diag(sqrt(Ceig$values)) %*% solve(Ceig$vectors))\n",
@@ -626,7 +626,7 @@
    "outputs": [],
    "source": [
     "second_stage <- function(fs_hat, Y, D, X, max_degree = 3, norder = 4, nderiv = 0,\n",
-    "                         ss_method = \"poly\", min_cutoff = 0.01, alpha = 0.05, eps = 0.1, ...) {\n",
+    "                         ss_method = \"ortho_poly\", min_cutoff = 0.01, alpha = 0.05, eps = 0.1, ...) {\n",
     "  x_grid <- seq(min(X), max(X), eps)\n",
     "  mu1_hat <- fs_hat[[\"mu1_hat\"]]\n",
     "  mu0_hat <- fs_hat[[\"mu0_hat\"]]\n",
@@ -642,7 +642,7 @@
     "    res <- least_squares_series(X = X, Y = RobustSignal, eps = 0.1, max_degree = max_degree)\n",
     "    fit <- res$fit\n",
     "    cv_degree <- res$cv_degree\n",
-    "    regressors_grid <- cbind(rep(1, length(x_grid)), poly(x_grid, cv_degree))\n",
+    "    regressors_grid <- cbind(rep(1, length(x_grid)), predict(poly(X, cv_degree), x_grid))\n",
     "  }\n",
     "  if (ss_method == \"splines\") {\n",
     "    res <- least_squares_splines(X = X, Y = RobustSignal, eps = 0.1, norder = norder, nderiv = nderiv)\n",
@@ -708,13 +708,13 @@
     "      aes(x = exp(income), y = outcome, colour = group) +\n",
     "      theme_bw() +\n",
     "      xlab(\"Income\") +\n",
-    "      ylab(\"Net TFA, (thousand dollars)\") +\n",
+    "      ylab(\"Effect on Net TFA (per 10 K)\") +\n",
     "      scale_colour_manual(values = c(\"black\", \"blue\", \"blue\", \"blue\", \"blue\")) +\n",
     "      theme(plot.title = element_text(hjust = 0.5), text = element_text(size = 20, family = \"serif\")) +\n",
     "      theme(legend.title = element_blank()) +\n",
     "      theme(legend.position = \"none\") +\n",
-    "      ylim(low = lowy, high = highy) +\n",
-    "      geom_line(aes(linetype = group_line), size = 1.5) +\n",
+    "      coord_cartesian(ylim = c(lowy, highy)) +\n",
+    "      geom_line(aes(linetype = group_line), linewidth = 1.5) +\n",
     "      scale_linetype_manual(values = c(\"dashed\", \"solid\")) +\n",
     "      ggtitle(title)\n",
     "  }\n",
@@ -732,13 +732,13 @@
     "      aes(x = exp(income), y = outcome, colour = group) +\n",
     "      theme_bw() +\n",
     "      xlab(\"Income\") +\n",
-    "      ylab(\"Net TFA, (thousand dollars)\") +\n",
+    "      ylab(\"Effect on Net TFA (per 10 K)\") +\n",
     "      scale_colour_manual(values = c(\"black\", \"blue\", \"blue\", \"blue\", \"blue\")) +\n",
     "      theme(plot.title = element_text(hjust = 0.5), text = element_text(size = 20, family = \"serif\")) +\n",
     "      theme(legend.title = element_blank()) +\n",
     "      theme(legend.position = \"none\") +\n",
-    "      ylim(low = lowy, high = highy) +\n",
-    "      geom_line(aes(linetype = group_line), size = 1.5) +\n",
+    "      coord_cartesian(ylim = c(lowy, highy)) +\n",
+    "      geom_line(aes(linetype = group_line), linewidth = 1.5) +\n",
     "      scale_linetype_manual(values = c(\"dashed\", \"solid\")) +\n",
     "      ggtitle(title)\n",
     "  }\n",
@@ -801,7 +801,7 @@
    },
    "outputs": [],
    "source": [
-    "p <- make_plot(res_ortho_rf_ortho_poly, ss_method = \"ortho_poly\", uniform = FALSE, lowy = -10, highy = 20)\n",
+    "p <- make_plot(res_ortho_rf_ortho_poly, ss_method = \"ortho_poly\", uniform = FALSE, lowy = -10, highy = 10)\n",
     "options(repr.plot.width = 15, repr.plot.height = 10)\n",
     "print(p)"
    ]
@@ -832,7 +832,7 @@
    },
    "outputs": [],
    "source": [
-    "p <- make_plot(res_ortho_rf_ortho_poly, ss_method = \"ortho polynomials\", uniform = TRUE, lowy = -10, highy = 25)\n",
+    "p <- make_plot(res_ortho_rf_ortho_poly, ss_method = \"ortho polynomials\", uniform = TRUE, lowy = -10, highy = 10)\n",
     "options(repr.plot.width = 15, repr.plot.height = 10)\n",
     "print(p)"
    ]
